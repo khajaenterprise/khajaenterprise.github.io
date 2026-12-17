@@ -78,6 +78,106 @@
           <p><a href="index.html">Home</a> / News</p>
           <h1 class="align-left pb-3 mbr-fonts-style display-2">News</h1>
           <p class="mbr-section-subtitle align-left mbr-light pb-3 mbr-fonts-style display-5">Latest business news from Khaja Enterprise — for importers, exporters and C&amp;F clients.</p>
+<!-- ===== FEATURED LATEST NEWS VIDEO - DAILY UPDATE: swap the video src, poster, headline link and date in this block ===== -->
+<style>
+.ke-featured-wrap{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin:14px 0 30px}
+.ke-featured-video{flex:0 1 420px;max-width:420px;margin:0 auto;text-align:center}
+.ke-featured-video video{width:100%;max-width:420px;display:block;margin:0 auto;border-radius:16px;background:#000;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.ke-sound-btn{margin-top:14px;background:#0b5f56;color:#fff;border:0;border-radius:999px;padding:13px 26px;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(11,95,86,.35)}
+.ke-sound-btn:active{transform:scale(.98)}
+.ke-featured-label{margin-top:12px;font-size:17px;line-height:1.5}
+.ke-featured-label a{font-weight:700}
+.ke-featured-label span{color:#555;font-size:14px}
+.ke-side{flex:1 1 320px;min-width:min(100%,300px)}
+.ke-side-title{font-size:20px;font-weight:700;margin:2px 0 10px}
+.ke-strip{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 2px 10px}
+.ke-strip::-webkit-scrollbar{display:none}
+.ke-strip-track{display:flex;width:max-content}
+.ke-card{flex:0 0 215px;margin-right:14px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.14);text-decoration:none!important;color:#111!important}
+.ke-card img{width:100%;height:125px;object-fit:cover;display:block}
+.ke-card-body{padding:10px 12px 12px}
+.ke-card-head{font-size:15px;font-weight:700;line-height:1.45}
+.ke-card-date{font-size:13px;color:#666;margin-top:6px}
+.ke-strip-hint{font-size:13px;color:#666;margin:0}
+.ke-all-news{font-size:22px;font-weight:700;margin:6px 0 10px}
+@media (max-width:600px){.ke-featured-video{flex-basis:100%;max-width:360px}.ke-featured-video video{max-width:360px}.ke-side{flex-basis:100%}}
+</style>
+<div class="ke-featured-wrap">
+<div class="ke-featured-video">
+<video id="keLatestVideo" controls playsinline preload="metadata" autoplay muted loop poster="images/basic-garments-rmg-news-watermarked.jpg" src="videos/basic-garments-rmg-news-video-web.mp4"></video>
+<button type="button" id="keSoundBtn" class="ke-sound-btn">🔊 Sound on / শব্দ চালু করো</button>
+<p class="ke-featured-label"><a href="#basic-garments-rmg-growth">🧵 বেসিক পোশাকেই রপ্তানি বৃদ্ধি, উচ্চমূল্যের অংশ কমেছে</a><br><span>17 December 2026 · Latest news video / সর্বশেষ খবরের ভিডিও</span></p>
+</div>
+<div class="ke-side">
+<p class="ke-side-title">More news / আরও খবর</p>
+<div class="ke-strip" id="keStrip" aria-label="More news"><div class="ke-strip-track" id="keStripTrack"></div></div>
+<p class="ke-strip-hint">← Swipe or scroll for more / আরও দেখতে সোয়াইপ করো →</p>
+</div>
+</div>
+<script>
+(function(){
+var video=document.getElementById("keLatestVideo");
+var btn=document.getElementById("keSoundBtn");
+if(video&&btn){
+btn.addEventListener("click",function(){
+video.muted=false;video.volume=1;video.loop=false;
+try{video.currentTime=0;}catch(e){}
+var p=video.play();if(p&&p.catch){p.catch(function(){});}
+btn.textContent="🔊 Sound on ✓ / শব্দ চালু হয়েছে";
+});
+video.addEventListener("volumechange",function(){if(!video.muted){btn.textContent="🔊 Sound on ✓ / শব্দ চালু হয়েছে";}});
+}
+function buildStrip(){
+var strip=document.getElementById("keStrip");
+var track=document.getElementById("keStripTrack");
+if(!strip||!track||track.children.length){return;}
+var lists=document.querySelectorAll("ul");var items=null;
+for(var i=0;i<lists.length;i++){
+var lis=lists[i].querySelectorAll("li");
+var first=lis.length?lis[0].querySelector("a"):null;
+if(lis.length>3&&first&&first.getAttribute("href")&&first.getAttribute("href").charAt(0)==="#"){items=lis;break;}
+}
+if(!items){return;}
+for(var set=0;set<2;set++){
+for(var j=1;j<items.length;j++){
+var a=items[j].querySelector("a");if(!a){continue;}
+var href=a.getAttribute("href");
+var headline=a.textContent.trim();
+var dateText=items[j].textContent.replace(headline,"").replace(/^[^0-9]+/,"").trim();
+var card=document.createElement("a");
+card.className="ke-card";card.href=href;
+if(set===1){card.setAttribute("aria-hidden","true");card.tabIndex=-1;}
+var article=document.querySelector(href);
+var pic=article?article.querySelector("img"):null;
+if(pic){var img=document.createElement("img");img.src=pic.getAttribute("src");img.alt=headline;img.loading="lazy";card.appendChild(img);}
+var body=document.createElement("div");body.className="ke-card-body";
+var head=document.createElement("div");head.className="ke-card-head";head.textContent=headline;
+var date=document.createElement("div");date.className="ke-card-date";date.textContent=dateText;
+body.appendChild(head);body.appendChild(date);card.appendChild(body);
+track.appendChild(card);
+}
+}
+var paused=false;var resumeTimer=null;
+function pause(){paused=true;if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}}
+function resumeSoon(){if(resumeTimer){clearTimeout(resumeTimer);}resumeTimer=setTimeout(function(){paused=false;},1600);}
+strip.addEventListener("mouseenter",pause);
+strip.addEventListener("mouseleave",function(){paused=false;});
+strip.addEventListener("touchstart",pause,{passive:true});
+strip.addEventListener("touchend",resumeSoon,{passive:true});
+strip.addEventListener("focusin",pause);
+strip.addEventListener("focusout",resumeSoon);
+setInterval(function(){
+if(paused||document.hidden){return;}
+var half=track.scrollWidth/2;
+if(half>0&&strip.scrollLeft>=half){strip.scrollLeft-=half;}
+strip.scrollLeft+=1;
+},30);
+}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",buildStrip);}else{buildStrip();}
+})();
+</script>
+<!-- ===== /FEATURED LATEST NEWS VIDEO ===== -->
+<p class="ke-all-news">All news — newest first / সব খবর (নতুন থেকে পুরনো)</p>
           <ul>
             <li><a href="#basic-garments-rmg-growth">বেসিক পোশাকেই রপ্তানি বৃদ্ধি, উচ্চমূল্যের অংশ কমেছে</a> — 17 December 2026</li>
             <li><a href="#india-eu-fta-signing">ভারত-ইইউ চুক্তি আজ স্বাক্ষর: ভারতীয় পোশাকে শুল্ক শূন্যের পথে</a> — 16 December 2026</li>
